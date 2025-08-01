@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absen Guru via QR Code</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    #reader { width: 100%; max-width: 400px; margin: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    .qrcodes { display: flex; gap: 20px; margin-top: 20px; }
+    .qrcode img { width: 150px; height: 150px; }
+    button { margin-top: 20px; padding: 10px 20px; }
+  </style>
+</head>
+<body>
+  <h2>Absen Guru via QR Code</h2>
+  <div class="qrcodes">
+    <div class="qrcode">
+      <p>Auliya Azzahra</p>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?data=Auliya%20Azzahra&size=150x150" alt="QR Auliya">
+    </div>
+    <div class="qrcode">
+      <p>Ade Fransiskus Tarigan</p>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?data=Ade%20Fransiskus%20Tarigan&size=150x150" alt="QR Ade">
+    </div>
+  </div>
+
+  <div id="reader"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Keterangan</th>
+        <th>Waktu</th>
+      </tr>
+    </thead>
+    <tbody id="absenBody"></tbody>
+  </table>
+
+  <button onclick="downloadCSV()">Simpan ke File CSV</button>
+
+  <script>
+    const dataAbsen = [];
+
+    function handleScanSuccess(qrCodeMessage) {
+      const waktu = new Date().toLocaleString();
+      const baris = `<tr><td>${qrCodeMessage}</td><td>Hadir</td><td>${waktu}</td></tr>`;
+      document.getElementById('absenBody').innerHTML += baris;
+      dataAbsen.push({ nama: qrCodeMessage, status: "Hadir", waktu });
+    }
+
+    function downloadCSV() {
+      let csvContent = "data:text/csv;charset=utf-8,"
+        + "Nama,Status,Tanggal\n"
+        + dataAbsen.map(d => `${d.nama},${d.status},${d.waktu}`).join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "data_absen.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    const html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+    html5QrcodeScanner.render(handleScanSuccess);
+  </script>
+</body>
+</html>
